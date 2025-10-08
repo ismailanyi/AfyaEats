@@ -1,0 +1,39 @@
+﻿@model IEnumerable<AfyaEats.Models.Meal>
+
+@{
+    ViewData["Title"] = "All Meals";
+}
+
+<h1>All Meals</h1>
+
+<p>
+    <a asp-action="Create">Create New Meal</a>
+</p>
+
+<form asp-action="Search" method="get" class="mb-3">
+    <div class="form-actions no-color">
+        <div class="input-group">
+            <input type="text" class="form-control" name="SearchString" value="@ViewData["CurrentFilter"]" placeholder="Search by name or description" />
+            <div class="input-group-append">
+                <button class="btn btn-primary" type="submit">Search</button>
+            </div>
+        </div>
+    </div>
+</form>
+
+<div class="row">
+    @foreach (var meal in Model)
+    {
+        <div class="col-md-4 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">@meal.MealName</h5>
+                    <p class="card-text">@meal.Description</p>
+                    <p class="card-text"><small class="text-muted">Category: @meal.MealCategory?.CategoryName</small></p>
+                    <p class="card-text"><small class="text-muted">Created by: @meal.User?.Username</small></p>
+                   
+                </div>
+            </div>
+        </div>
+    }
+</div>

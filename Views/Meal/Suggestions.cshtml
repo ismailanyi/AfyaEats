@@ -1,0 +1,33 @@
+﻿@model IEnumerable<AfyaEats.Models.Meal>
+
+@{
+    ViewData["Title"] = "Meal Suggestions";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+@if (!Model.Any())
+{
+    <p>No meal suggestions found based on your preferences.</p>
+}
+else
+{
+    <div class="row">
+        @foreach (var meal in Model)
+        {
+            <div class="col-md-4 mb-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">@meal.MealName</h5>
+                        <p class="card-text">@meal.Description</p>
+                        <p class="card-text"><small class="text-muted">Category: @meal.MealCategory?.CategoryName</small></p>
+                        <p class="card-text"><small class="text-muted">Created by: @meal.User?.Username</small></p>
+                        
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<a asp-action="Index">Back to Full Meal List</a>

@@ -1,0 +1,36 @@
+﻿@model IEnumerable<AfyaEats.Models.MealHistory>
+
+@{
+    ViewData["Title"] = "Meal History";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+@if (!Model.Any())
+{
+    <p>You have not logged any meals in your history yet.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped">
+            <thead>
+                <tr>
+                    <th>Date Prepared</th>
+                    <th>Meal Name</th>
+                    <th>Notes</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var historyItem in Model)
+                {
+                    <tr>
+                        <td>@historyItem.DatePrepared?.ToShortDateString()</td> @* Format date *@
+                        <td>@historyItem.Meal?.MealName</td> @* Display Meal Name from navigation property *@
+                        <td>@historyItem.Notes</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

@@ -1,0 +1,25 @@
+﻿@model IEnumerable<AfyaEats.Models.MealCategory>
+
+@{
+    ViewData["Title"] = "Meal Categories";
+}
+
+<h1>Meal Categories</h1>
+
+<div class="row">
+    @foreach (var category in Model)
+    {
+        <div class="col-md-4 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <a asp-controller="Meal" asp-action="Category" asp-route-categoryName="@category.CategoryName" class="text-dark">
+                            @category.CategoryName
+                        </a>
+                    </h5>
+                    <p class="card-text">@category.Description</p>
+                </div>
+            </div>
+        </div>
+    }
+</div>

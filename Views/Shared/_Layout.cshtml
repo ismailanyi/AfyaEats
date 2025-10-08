@@ -1,0 +1,104 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - AfyaEats</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/AfyaEats.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" integrity="sha512-9usAa10IRO0HhonpyAIVpjrylPvoDwiPUiKdWk5t3PyolY1cOd4DSE0Ga+ri4AuTroPR5aQvXU9xC6qOPnzFeg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    
+</head>
+<body>
+    <header style="background-color: white;">
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow fixed-top">
+            <!-- Changed bg-light to bg-white -->
+            <div class="container">
+                <a class="navbar-brand" asp-controller="Home" asp-action="Index">  <img src="~/images/logo2.jpg" alt="AfyaEats Logo" height="60"  width="60"/>   </a> 
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-controller="Home" asp-action="Index">Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-controller="User" asp-action="Login">Login</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-controller="User" asp-action="Register">Sign Up</a>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle text-dark" href="#" id="browseMealsDropdown" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                Browse Meals
+                            </a>
+                            <div class="dropdown-menu" aria-labelledby="browseMealsDropdown">
+                                <a class="dropdown-item" asp-controller="MealCategory" asp-action="Index">Meal Categories</a>
+                                <a class="dropdown-item" asp-controller="Meal" asp-action="Category" asp-route-categoryName="Breakfast">Breakfast</a>
+                                <a class="dropdown-item" asp-controller="Meal" asp-action="Category" asp-route-categoryName="Lunch">Lunch</a>
+                                <a class="dropdown-item" asp-controller="Meal" asp-action="Category" asp-route-categoryName="Dinner">Dinner</a>
+                                <div class="dropdown-divider"></div>
+                                <a class="dropdown-item" asp-controller="Meal" asp-action="Index">See All Meals</a>
+                            </div>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle text-dark" href="#" id="mealPlansDropdown" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                Meal Plans
+                            </a>
+                            <div class="dropdown-menu" aria-labelledby="mealPlansDropdown">
+                                <a class="dropdown-item" asp-controller="MealPlan" asp-action="WeeklyPlan">Weekly Meal Plan</a>
+                                <a class="dropdown-item" asp-controller="MealPlan" asp-action="EditWeeklyPlan">Edit Weekly Meal Plan</a>
+                                <a class="dropdown-item" asp-controller="Meal" asp-action="LunchIdeas">Lunch Ideas</a>
+                                <a class="dropdown-item" asp-controller="Meal" asp-action="Suggestions">Meal Suggestions</a>
+                            </div>
+
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle text-dark" href="#" id="profileDropdown" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                Profile
+                            </a>
+                            <div class="dropdown-menu" aria-labelledby="profileDropdown">
+                                <a class="dropdown-item" asp-controller="User" asp-action="EditProfile">Edit Profile</a>
+                                <a class="dropdown-item" asp-controller="User" asp-action="DietaryPreferences">Dietary Preferences</a>
+                                <a class="dropdown-item" asp-controller="MealHistory" asp-action="Index">Meal History</a>
+                            </div>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle text-dark" href="#" id="shoppingListDropdown" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                Shopping List
+                            </a>
+                            <div class="dropdown-menu" aria-labelledby="shoppingListDropdown">
+                                <a class="dropdown-item" asp-controller="ShoppingList" asp-action="Index">View Shopping List</a>
+                                <a class="dropdown-item" asp-controller="ShoppingList" asp-action="AddItems">Add Items</a>
+                                <a class="dropdown-item" asp-controller="ShoppingList" asp-action="RemoveItems">Remove Items</a>
+                                <a class="dropdown-item" asp-controller="ShoppingList" asp-action="CheckOffItems">Check Off Items</a>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer style="background-color: #28a745; padding: 10px 0; margin-top: 20px;">
+        <div class="container text-center">
+            <p>© @DateTime.Now.Year AfyaEats. All rights reserved.</p>
+            <p>Developed with <i class="fas fa-heart" style="color:red;"></i> by the AfyaEats Team</p>
+        </div>
+    </footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,29 @@
+﻿@model IEnumerable<AfyaEats.Models.Meal>
+
+@{
+    ViewData["Title"] = ViewData["CategoryName"] + " Meals";
+}
+
+<h1>@ViewData["CategoryName"] Meals</h1>
+
+<div class="row">
+    @foreach (var meal in Model)
+    {
+        <div class="col-md-4 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">@meal.MealName</h5>
+                    <p class="card-text">@meal.Description</p>
+                    <p class="card-text"><small class="text-muted">Category: @meal.MealCategory?.CategoryName</small></p>
+                    <p class="card-text"><small class="text-muted">Created by: @meal.User?.Username</small></p>
+                    <div>
+                        <a asp-action="Edit" asp-route-id="@meal.MealId" class="btn btn-sm btn-outline-primary">Edit</a>
+                        <a asp-action="Delete" asp-route-id="@meal.MealId" class="btn btn-sm btn-outline-danger">Delete</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<a asp-action="Index">Back to Full Meal List</a>

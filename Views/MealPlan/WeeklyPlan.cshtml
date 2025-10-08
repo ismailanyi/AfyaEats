@@ -1,0 +1,33 @@
+﻿@model Dictionary<string, Dictionary<string, PlannedMeal>>
+
+@{
+    ViewData["Title"] = "Weekly Meal Plan";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<div class="table-responsive">
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Day</th>
+                <th>Breakfast</th>
+                <th>Lunch</th>
+                <th>Dinner</th>
+                <th>Snacks</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var dayPlan in Model)
+            {
+                <tr>
+                    <td><strong>@dayPlan.Key</strong></td>
+                    <td>@dayPlan.Value.GetValueOrDefault("Breakfast")?.Meal?.MealName</td>
+                    <td>@dayPlan.Value.GetValueOrDefault("Lunch")?.Meal?.MealName</td>
+                    <td>@dayPlan.Value.GetValueOrDefault("Dinner")?.Meal?.MealName</td>
+                    <td>@dayPlan.Value.GetValueOrDefault("Snacks")?.Meal?.MealName</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

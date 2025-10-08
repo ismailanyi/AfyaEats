@@ -1,0 +1,26 @@
+﻿@{
+    ViewData["Title"] = "Dashboard"; // Change the title to "Dashboard"
+}
+
+<div class="text-center">
+    <img src="~/images/afyaeats-logo.png" alt="AfyaEats Logo" height="200" />
+    <h1 class="display-4">Welcome to AfyaEats!</h1>
+    <p>Your Personalized Meal Planner</p>
+
+    <div class="row justify-content-center mt-4">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Get Started</h5>
+                    <p class="card-text">
+                        Plan your meals for the week, explore new recipes, and manage your shopping list.
+                    </p>
+                    <div class="d-grid gap-2 d-md-block">
+                        <a asp-controller="Meal" asp-action="Index" class="btn btn-primary">View Meals</a>
+                        <!-- Add more dashboard actions/links here as you build features -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

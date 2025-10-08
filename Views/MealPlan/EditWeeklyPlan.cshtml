@@ -1,0 +1,50 @@
+﻿@model Dictionary<string, Dictionary<string, PlannedMeal>>
+@inject AfyaEats.Data.AfyaEatsContext Context // Inject your DbContext to access Meals
+
+@{
+    ViewData["Title"] = "Edit Weekly Meal Plan";
+    var allMeals = Context.Meals.ToList(); // Fetch all meals for dropdowns - consider optimization for large datasets
+    string[] mealTypesArray = { "Breakfast", "Lunch", "Dinner", "Snacks" };
+    string[] daysOfWeekArray = { "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday" };
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<form asp-action="UpdateWeeklyPlan" method="post">
+    <div class="table-responsive">
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Day</th>
+                    <th>Breakfast</th>
+                    <th>Lunch</th>
+                    <th>Dinner</th>
+                    <th>Snacks</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var day in daysOfWeekArray)
+                {
+                    <tr>
+                        <td><strong>@day</strong></td>
+                        @foreach (var mealType in mealTypesArray)
+                        {
+                            <td>
+                                <select class="form-control" name="plannedMeals[@day][@mealType]">
+                                    <option value="">-- Select Meal --</option>
+                                    @foreach (var meal in allMeals)
+                                    {
+                                        <option value="@meal.MealId" selected="@(Model[day][mealType]?.MealId == meal.MealId)">
+                                            @meal.MealName
+                                        </option>
+                                    }
+                                </select>
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <button type="submit" class="btn btn-primary">Save Meal Plan</button>
+</form>

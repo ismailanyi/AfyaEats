@@ -1,0 +1,51 @@
+﻿@model AfyaEats.Models.ShoppingList
+
+@{
+    ViewData["Title"] = "Shopping List";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+@if (!Model.ShoppingListItems.Any())
+{
+    <p>Your shopping list is currently empty.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped">
+            <thead>
+                <tr>
+                    <th>Ingredient</th>
+                    <th>Quantity</th>
+                    <th>Purchased</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.ShoppingListItems)
+                {
+                    <tr>
+                        <td>@item.Ingredient.IngredientName</td>
+                        <td>@item.Quantity @item.Ingredient.UnitMeasure</td>
+                        <td>
+                            @if (item.IsPurchased)
+                            {
+                                <span class="text-success">✔</span> @* Checkmark character *@
+                            }
+                            else
+                            {
+                                <span class="text-danger">✘</span> @* X character *@
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<div>
+    <a asp-action="AddItems" class="btn btn-primary">Add Items</a>
+    <a asp-action="RemoveItems" class="btn btn-danger">Remove Items</a>
+    <a asp-action="CheckOffItems" class="btn btn-info">Check Off Items</a>
+</div>

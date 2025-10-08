@@ -1,0 +1,41 @@
+﻿@model AfyaEats.Models.ShoppingList
+
+@{
+    ViewData["Title"] = "Remove Items from Shopping List";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+@if (!Model.ShoppingListItems.Any())
+{
+    <p>Your shopping list is empty. Nothing to remove.</p>
+}
+else
+{
+    <form asp-action="RemoveItems" method="post">
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped">
+                <thead>
+                    <tr>
+                        <th>Ingredient</th>
+                        <th>Quantity</th>
+                        <th>Remove</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.ShoppingListItems)
+                    {
+                        <tr>
+                            <td>@item.Ingredient.IngredientName</td>
+                            <td>@item.Quantity @item.Ingredient.UnitMeasure</td>
+                            <td>
+                                <button type="submit" name="itemId" value="@item.ItemId" class="btn btn-sm btn-danger">Remove</button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+    </form>
+}
