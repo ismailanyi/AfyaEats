@@ -5,6 +5,8 @@ VisualStudioVersion = 17.12.35707.178
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AfyaEats", "AfyaEats.csproj", "{846B3088-B53C-466A-9639-6DDFAE6B2F92}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AfyaEats.AdminPanel", "..\AfyaEats.AdminPanel\AfyaEats.AdminPanel.csproj", "{68B2D598-3D2A-C0C4-67B6-DD31D4B43E64}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -15,6 +17,10 @@ Global
 		{846B3088-B53C-466A-9639-6DDFAE6B2F92}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{846B3088-B53C-466A-9639-6DDFAE6B2F92}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{846B3088-B53C-466A-9639-6DDFAE6B2F92}.Release|Any CPU.Build.0 = Release|Any CPU
+		{68B2D598-3D2A-C0C4-67B6-DD31D4B43E64}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{68B2D598-3D2A-C0C4-67B6-DD31D4B43E64}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{68B2D598-3D2A-C0C4-67B6-DD31D4B43E64}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{68B2D598-3D2A-C0C4-67B6-DD31D4B43E64}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
