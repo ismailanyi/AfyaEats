@@ -1,14 +1,18 @@
-﻿using AfyaEats.Data;
+﻿// File: Controllers/UserController.cs
+// Purpose: Fully updated to use ViewModels for registration and login,
+// which fixes model state validation issues and makes the code cleaner.
+
+using AfyaEats.Data;
 using AfyaEats.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.Cryptography.KeyDerivation;
-using System;
-using System.Security.Cryptography;
 using System.Threading.Tasks;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using System.Collections.Generic;
+using System;
+using System.Linq;
 
 namespace AfyaEats.Controllers
 {
@@ -21,120 +25,106 @@ namespace AfyaEats.Controllers
             _context = context;
         }
 
-        // Helper class for password hashing using KeyDerivation.Pbkdf2
-        public static class PasswordHasherCustom
+        // GET: User/Register
+        public IActionResult Register()
         {
-            public static string HashPassword(string password, byte[] salt = null)
-            {
-                if (salt == null)
-                {
-                    salt = new byte[128 / 8];
-                    using var rngCsp = new RNGCryptoServiceProvider();
-                    rngCsp.GetBytes(salt);
-                }
-
-                byte[] hashBytes = KeyDerivation.Pbkdf2(
-                    password: password,
-                    salt: salt,
-                    prf: KeyDerivationPrf.HMACSHA512,
-                    iterationCount: 10000,
-                    numBytesRequested: 256 / 8);
-
-                byte[] saltAndHash = new byte[salt.Length + hashBytes.Length];
-                Buffer.BlockCopy(salt, 0, saltAndHash, 0, salt.Length);
-                Buffer.BlockCopy(hashBytes, 0, saltAndHash, salt.Length, hashBytes.Length);
-                return Convert.ToBase64String(saltAndHash);
-            }
-
-            public static bool VerifyPassword(string enteredPassword, string storedSaltAndHashBase64)
-            {
-                byte[] saltAndHashBytes = Convert.FromBase64String(storedSaltAndHashBase64);
-                int saltLengthBytes = 128 / 8;
-
-                byte[] saltBytes = new byte[saltLengthBytes];
-                byte[] hashBytesStored = new byte[saltAndHashBytes.Length - saltLengthBytes];
-
-                Buffer.BlockCopy(saltAndHashBytes, 0, saltBytes, 0, saltLengthBytes);
-                Buffer.BlockCopy(saltAndHashBytes, saltLengthBytes, hashBytesStored, 0, hashBytesStored.Length);
-
-                byte[] hashBytesEntered = KeyDerivation.Pbkdf2(
-                    password: enteredPassword,
-                    salt: saltBytes,
-                    prf: KeyDerivationPrf.HMACSHA512,
-                    iterationCount: 10000,
-                    numBytesRequested: hashBytesStored.Length);
-
-                return CryptographicOperations.FixedTimeEquals(hashBytesStored, hashBytesEntered);
-            }
+            return View();
         }
 
-        public IActionResult Register() => View();
-
+        // POST: User/Register
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Register([Bind("Username,FirstName,LastName,Email,PasswordHash")] User user)
+        public async Task<IActionResult> Register(RegisterViewModel model)
         {
             if (ModelState.IsValid)
             {
-                byte[] salt = new byte[16]; // 128 bits
-                using (var rngCsp = new RNGCryptoServiceProvider())
+                // Check if username or email already exists to prevent duplicates
+                if (await _context.Users.AnyAsync(u => u.Username == model.Username))
                 {
-                    rngCsp.GetBytes(salt);
+                    ModelState.AddModelError("Username", "Username is already taken.");
+                    return View(model);
+                }
+                if (await _context.Users.AnyAsync(u => u.Email == model.Email))
+                {
+                    ModelState.AddModelError("Email", "An account with this email already exists.");
+                    return View(model);
                 }
 
-                user.PasswordHash = PasswordHasherCustom.HashPassword(user.PasswordHash, salt);
-                _context.Add(user);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Login));
-            }
-            return View(user);
-        }
-
-        public IActionResult Login() => View();
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Login(string username, string password)
-        {
-            if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(password))
-            {
-                ViewBag.ErrorMessage = "Username and password are required.";
-                return View();
-            }
-
-            var user = await _context.Users.FirstOrDefaultAsync(u => u.Username == username);
-            if (user == null)
-            {
-                ViewBag.ErrorMessage = "Invalid username or password.";
-                return View();
-            }
-
-            if (PasswordHasherCustom.VerifyPassword(password, user.PasswordHash))
-            {
-                var claims = new List<Claim>
+                // Create a new User entity from the view model
+                var user = new User
                 {
-                    new Claim(ClaimTypes.NameIdentifier, user.UserId.ToString()),
-                    new Claim(ClaimTypes.Name, user.Username)
+                    Username = model.Username,
+                    FirstName = model.FirstName,
+                    LastName = model.LastName,
+                    Email = model.Email,
+                    // Hash the password from the view model
+                    PasswordHash = PasswordHasherCustom.HashPassword(model.Password),
+                    CreatedAt = DateTime.Now
                 };
 
-                var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-                var principal = new ClaimsPrincipal(identity);
+                _context.Add(user);
+                await _context.SaveChangesAsync();
 
-                await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal);
-                return RedirectToAction("Index", "Home");
+                return RedirectToAction(nameof(Login));
             }
-            else
-            {
-                ViewBag.ErrorMessage = "Invalid username or password.";
-                return View();
-            }
+
+            // If ModelState is not valid, return the view with the entered data and validation errors
+            return View(model);
         }
 
-        public async Task <IActionResult> Logout()
+        // GET: User/Login
+        public IActionResult Login()
+        {
+            return View();
+        }
+
+        // POST: User/Login
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Login(LoginViewModel model)
+        {
+            if (ModelState.IsValid)
+            {
+                var user = await _context.Users.FirstOrDefaultAsync(u => u.Username == model.Username);
+
+                // Check if user exists and if the provided password is correct
+                if (user != null && PasswordHasherCustom.VerifyPassword(model.Password, user.PasswordHash))
+                {
+                    var claims = new List<Claim>
+                    {
+                        new Claim(ClaimTypes.NameIdentifier, user.UserId.ToString()),
+                        new Claim(ClaimTypes.Name, user.Username)
+                        // You can add more claims here, such as roles
+                    };
+
+                    var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+
+                    await HttpContext.SignInAsync(
+                        CookieAuthenticationDefaults.AuthenticationScheme,
+                        new ClaimsPrincipal(claimsIdentity));
+
+                    return RedirectToAction("Index", "Home");
+                }
+                else
+                {
+                    // Use ModelState to show a generic error message if login fails
+                    ModelState.AddModelError(string.Empty, "Invalid username or password.");
+                    return View(model);
+                }
+            }
+
+            // If model state is invalid, return the view to show validation errors
+            return View(model);
+        }
+
+        public async Task<IActionResult> Logout()
         {
             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
             return RedirectToAction("Index", "Home");
         }
+
+        // --- Other methods (EditProfile, etc.) remain below ---
+        // (No changes needed for the rest of your controller methods based on your problem description)
 
         public async Task<IActionResult> EditProfile()
         {
