@@ -13,70 +13,91 @@
 <body>
     <header style="background-color: white;">
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow fixed-top">
-            <!-- Changed bg-light to bg-white -->
             <div class="container">
-                <a class="navbar-brand" asp-controller="Home" asp-action="Index">  <img src="~/images/logo2.jpg" alt="AfyaEats Logo" height="60"  width="60"/>   </a> 
+                <a class="navbar-brand" asp-controller="Home" asp-action="Index">  <img src="~/images/logo2.jpg" alt="AfyaEats Logo" height="60" width="60" />   </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
                         aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between ml-[66%]">
+                <div class="navbar-collapse collapse d-sm-inline-flex">
+
+                    <!-- Left-aligned navigation items -->
                     <ul class="navbar-nav flex-grow-1">
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-controller="Home" asp-action="Index">Home</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="User" asp-action="Login">Login</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="User" asp-action="Register">Sign Up</a>
-                        </li>
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle text-dark" href="#" id="browseMealsDropdown" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                Browse Meals
-                            </a>
-                            <div class="dropdown-menu" aria-labelledby="browseMealsDropdown">
-                                <a class="dropdown-item" asp-controller="MealCategory" asp-action="Index">Meal Categories</a>
-                                <a class="dropdown-item" asp-controller="Meal" asp-action="Category" asp-route-categoryName="Breakfast">Breakfast</a>
-                                <a class="dropdown-item" asp-controller="Meal" asp-action="Category" asp-route-categoryName="Lunch">Lunch</a>
-                                <a class="dropdown-item" asp-controller="Meal" asp-action="Category" asp-route-categoryName="Dinner">Dinner</a>
-                                <div class="dropdown-divider"></div>
-                                <a class="dropdown-item" asp-controller="Meal" asp-action="Index">See All Meals</a>
-                            </div>
-                        </li>
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle text-dark" href="#" id="mealPlansDropdown" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                Meal Plans
-                            </a>
-                            <div class="dropdown-menu" aria-labelledby="mealPlansDropdown">
-                                <a class="dropdown-item" asp-controller="MealPlan" asp-action="WeeklyPlan">Weekly Meal Plan</a>
-                                <a class="dropdown-item" asp-controller="MealPlan" asp-action="EditWeeklyPlan">Edit Weekly Meal Plan</a>
-                                <a class="dropdown-item" asp-controller="Meal" asp-action="LunchIdeas">Lunch Ideas</a>
-                                <a class="dropdown-item" asp-controller="Meal" asp-action="Suggestions">Meal Suggestions</a>
-                            </div>
 
-                        </li>
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle text-dark" href="#" id="profileDropdown" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                Profile
-                            </a>
-                            <div class="dropdown-menu" aria-labelledby="profileDropdown">
-                                <a class="dropdown-item" asp-controller="User" asp-action="EditProfile">Edit Profile</a>
-                                <a class="dropdown-item" asp-controller="User" asp-action="DietaryPreferences">Dietary Preferences</a>
-                                <a class="dropdown-item" asp-controller="MealHistory" asp-action="Index">Meal History</a>
-                            </div>
-                        </li>
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle text-dark" href="#" id="shoppingListDropdown" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                Shopping List
-                            </a>
-                            <div class="dropdown-menu" aria-labelledby="shoppingListDropdown">
-                                <a class="dropdown-item" asp-controller="ShoppingList" asp-action="Index">View Shopping List</a>
-                                <a class="dropdown-item" asp-controller="ShoppingList" asp-action="AddItems">Add Items</a>
-                                <a class="dropdown-item" asp-controller="ShoppingList" asp-action="RemoveItems">Remove Items</a>
-                                <a class="dropdown-item" asp-controller="ShoppingList" asp-action="CheckOffItems">Check Off Items</a>
-                            </div>
-                        </li>
+                        @if (User.Identity.IsAuthenticated)
+                        {
+                            <!-- Show these links only when the user IS logged in -->
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle text-dark" href="#" id="browseMealsDropdown" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    Browse Meals
+                                </a>
+                                <div class="dropdown-menu" aria-labelledby="browseMealsDropdown">
+                                    <a class="dropdown-item" asp-controller="MealCategory" asp-action="Index">Meal Categories</a>
+                                    <a class="dropdown-item" asp-controller="Meal" asp-action="Category" asp-route-categoryName="Breakfast">Breakfast</a>
+                                    <a class="dropdown-item" asp-controller="Meal" asp-action="Category" asp-route-categoryName="Lunch">Lunch</a>
+                                    <a class="dropdown-item" asp-controller="Meal" asp-action="Category" asp-route-categoryName="Dinner">Dinner</a>
+                                    <div class="dropdown-divider"></div>
+                                    <a class="dropdown-item" asp-controller="Meal" asp-action="Index">See All Meals</a>
+                                </div>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle text-dark" href="#" id="mealPlansDropdown" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    Meal Plans
+                                </a>
+                                <div class="dropdown-menu" aria-labelledby="mealPlansDropdown">
+                                    <a class="dropdown-item" asp-controller="MealPlan" asp-action="WeeklyPlan">Weekly Meal Plan</a>
+                                    <a class="dropdown-item" asp-controller="MealPlan" asp-action="EditWeeklyPlan">Edit Weekly Meal Plan</a>
+                                    <a class="dropdown-item" asp-controller="Meal" asp-action="LunchIdeas">Lunch Ideas</a>
+                                    <a class="dropdown-item" asp-controller="Meal" asp-action="Suggestions">Meal Suggestions</a>
+                                </div>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle text-dark" href="#" id="profileDropdown" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    Profile
+                                </a>
+                                <div class="dropdown-menu" aria-labelledby="profileDropdown">
+                                    <a class="dropdown-item" asp-controller="User" asp-action="EditProfile">Edit Profile</a>
+                                    <a class="dropdown-item" asp-controller="User" asp-action="DietaryPreferences">Dietary Preferences</a>
+                                    <a class="dropdown-item" asp-controller="MealHistory" asp-action="Index">Meal History</a>
+                                </div>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle text-dark" href="#" id="shoppingListDropdown" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    Shopping List
+                                </a>
+                                <div class="dropdown-menu" aria-labelledby="shoppingListDropdown">
+                                    <a class="dropdown-item" asp-controller="ShoppingList" asp-action="Index">View Shopping List</a>
+                                    <a class="dropdown-item" asp-controller="ShoppingList" asp-action="AddItems">Add Items</a>
+                                    <a class="dropdown-item" asp-controller="ShoppingList" asp-action="RemoveItems">Remove Items</a>
+                                    <a class="dropdown-item" asp-controller="ShoppingList" asp-action="CheckOffItems">Check Off Items</a>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+
+                    <!-- Right-aligned navigation items -->
+                    <ul class="navbar-nav ms-auto">
+                        @if (User.Identity.IsAuthenticated)
+                        {
+                            <li class="nav-item">
+                                <span class="navbar-text me-3">Welcome, @User.Identity.Name!</span>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="User" asp-action="Logout">Logout</a>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="User" asp-action="Login">Login</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="User" asp-action="Register">Sign Up</a>
+                            </li>
+                        }
                     </ul>
                 </div>
             </div>
