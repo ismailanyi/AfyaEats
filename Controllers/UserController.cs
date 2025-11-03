@@ -4,6 +4,7 @@
 
 using AfyaEats.Data;
 using AfyaEats.Models;
+using AfyaEats.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Threading.Tasks;
@@ -19,10 +20,13 @@ namespace AfyaEats.Controllers
     public class UserController : Controller
     {
         private readonly AfyaEatsContext _context;
+        private readonly IEmailSender _emailSender;
 
-        public UserController(AfyaEatsContext context)
+
+        public UserController(AfyaEatsContext context, IEmailSender emailSender)
         {
             _context = context;
+            _emailSender = emailSender;
         }
 
         // GET: User/Register
@@ -257,7 +261,7 @@ namespace AfyaEats.Controllers
                 else
                 {
                     ViewBag.ErrorMessage = "You are not authorized to access the Admin Panel.";
-                    return View();
+                    return   View();
                 }
             }
             else
@@ -271,6 +275,76 @@ namespace AfyaEats.Controllers
         {
             ViewData["Title"] = "Access Denied";
             return View();
+        }
+
+        // GET: User/ForgotPassword
+        public IActionResult ForgotPassword()
+        {
+            return View();
+        }
+
+        // POST: User/ForgotPassword
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ForgotPassword(ForgotPasswordViewModel model)
+        {
+            if (ModelState.IsValid)
+            {
+                var user = await _context.Users.SingleOrDefaultAsync(u => u.Email == model.Email);
+                if (user != null)
+                {
+                    var token = Guid.NewGuid().ToString();
+                    user.ResetToken = token;
+                    user.ResetTokenExpiration = DateTime.UtcNow.AddHours(1);
+                    await _context.SaveChangesAsync();
+
+                    var passwordResetLink = Url.Action("ResetPassword", "User", new { email = user.Email, token }, Request.Scheme);
+
+                    await _emailSender.SendEmailAsync(model.Email, "Reset Password", $"Please reset your password by clicking here: <a href='{passwordResetLink}'>link</a>");
+                }
+
+                return RedirectToAction("ForgotPasswordConfirmation");
+            }
+
+            return View(model);
+        }
+
+        public IActionResult ForgotPasswordConfirmation()
+        {
+            return View();
+        }
+
+        // GET: User/ResetPassword
+        public IActionResult ResetPassword(string token, string email)
+        {
+            if (token == null || email == null)
+            {
+                ModelState.AddModelError("", "Invalid password reset token.");
+            }
+            var model = new ResetPasswordViewModel { Token = token, Email = email };
+            return View(model);
+        }
+
+        // POST: User/ResetPassword
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ResetPassword(ResetPasswordViewModel model)
+        {
+            if (ModelState.IsValid)
+            {
+                var user = await _context.Users.SingleOrDefaultAsync(u => u.Email == model.Email);
+                if (user != null && user.ResetToken == model.Token && user.ResetTokenExpiration > DateTime.UtcNow)
+                {
+                    // Hash the new password
+                    user.PasswordHash = PasswordHasherCustom.HashPassword(model.Password);
+                    user.ResetToken = null;
+                    user.ResetTokenExpiration = null;
+                    await _context.SaveChangesAsync();
+                    return RedirectToAction("Login");
+                }
+                ModelState.AddModelError("", "Invalid password reset token.");
+            }
+            return View(model);
         }
     }
 }
